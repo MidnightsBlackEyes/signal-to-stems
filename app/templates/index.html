@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Signal to Stems</title>
+    <link rel="stylesheet" href="/static/app.css">
+  </head>
+  <body>
+    <main class="page">
+      <section class="hero">
+        <p class="eyebrow">Artist-first music study tool</p>
+        {% if invite_only %}
+        <p class="inviteBadge">{% if is_authenticated %}Invite-only mode{% else %}Invite-only access{% endif %}</p>
+        {% endif %}
+
+        {% if is_authenticated %}
+        <div class="heroTopline">
+          <div>
+            <h1>Separate audio into study-ready stems.</h1>
+            <p class="subhead">Enter an artist and song title, or paste a supported track link. Signal to Stems finds a likely reference, prepares local audio, and hands it to the stem pipeline for learning, arrangement study, and personal practice.</p>
+          </div>
+          {% if invite_only %}
+          <form method="post" action="/logout">
+            <button class="ghostButton" type="submit">Log out</button>
+          </form>
+          {% endif %}
+        </div>
+
+        <form class="magicForm" method="post" action="/magic">
+          <input
+            id="magic_input"
+            name="magic_input"
+            type="text"
+            value="{{ magic_input }}"
+            placeholder="artist name - song title or track link"
+            autocomplete="off"
+          >
+          <button type="submit">Create stems</button>
+        </form>
+        {% else %}
+        <h1>Invite-only access.</h1>
+        <p class="subhead">This version is being shared carefully while the workflow, ethics, and hosting boundaries get tested.</p>
+
+        <form class="loginForm" method="post" action="/login">
+          <input
+            id="password"
+            name="password"
+            type="password"
+            placeholder="invite password"
+            autocomplete="current-password"
+          >
+          <button type="submit">Enter</button>
+        </form>
+        {% endif %}
+
+        {% if flash %}
+        <p class="flash">{{ flash }}</p>
+        {% endif %}
+      </section>
+
+      {% if is_authenticated %}
+      <section class="panel">
+        <div class="panelHeader">
+          <h2>Current paths</h2>
+          <form method="post" action="/scan">
+            <button class="ghostButton" type="submit">Scan now</button>
+          </form>
+        </div>
+        <ul class="pathList">
+          {% for item in paths %}
+          <li>
+            <span>{{ item.label }}</span>
+            <code>{{ item.path }}</code>
+          </li>
+          {% endfor %}
+        </ul>
+      </section>
+
+      <section class="panel">
+        <div class="panelHeader">
+          <h2>Recent activity</h2>
+        </div>
+        {% if jobs %}
+        <div class="jobList">
+          {% for job in jobs %}
+          <article class="jobCard status-{{ job.status }}">
+            <header>
+              <h3>{{ job.title }}</h3>
+              <span>{{ job.kind }} / {{ job.status }}</span>
+            </header>
+            <p>{{ job.message or "Waiting..." }}</p>
+            {% if job.kind == "separate" and job.status == "done" and job.meta.export_zip_path %}
+            <p class="jobAction">
+              <a href="/downloads/{{ job.id }}">Download stems zip</a>
+            </p>
+            {% endif %}
+            <p class="timestamp">{{ job.updated_at }}</p>
+          </article>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="emptyState">Nothing has run yet.</p>
+        {% endif %}
+      </section>
+
+      <details class="panel advancedPanel">
+        <summary>Advanced settings</summary>
+        <form class="settingsForm" method="post" action="/settings">
+          <label>
+            <span>Source audio folder</span>
+            <input name="yt_rips_dir" value="{{ settings['yt_rips_dir'] }}">
+          </label>
+          <label>
+            <span>Stems root folder</span>
+            <input name="stems_dir" value="{{ settings['stems_dir'] }}">
+          </label>
+          <label>
+            <span>Zip exports folder</span>
+            <input value="{{ settings['exports_dir'] }}" disabled>
+          </label>
+          <label>
+            <span>Cookies browser (optional)</span>
+            <input name="cookie_browser" value="{{ settings['cookie_browser'] }}" placeholder="chrome">
+          </label>
+          <label class="wide">
+            <span>Separator command template</span>
+            <textarea
+              name="separator_command_template"
+              rows="5"
+              placeholder='Leave blank to use the built-in Demucs runtime. Or use placeholders like {input} and {stem_dir}.'
+            >{{ settings['separator_command_template'] }}</textarea>
+          </label>
+          <label class="checkbox">
+            <input type="checkbox" name="auto_separate" {% if settings['auto_separate'] %}checked{% endif %}>
+            <span>Run the stem command automatically when a new source file lands</span>
+          </label>
+          <label class="checkbox">
+            <input
+              type="checkbox"
+              name="open_ableton_after_separation"
+              {% if settings['open_ableton_after_separation'] %}checked{% endif %}
+            >
+            <span>Open Ableton after stem extraction finishes</span>
+          </label>
+          <button type="submit">Save settings</button>
+        </form>
+      </details>
+      {% endif %}
+    </main>
+  </body>
+</html>

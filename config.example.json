@@ -1,0 +1,18 @@
+{
+  "yt_rips_dir": "./runtime/ytrips",
+  "stems_dir": "./runtime/stems",
+  "exports_dir": "./runtime/exports",
+  "ytdlp_binary": "yt-dlp",
+  "cookie_browser": "",
+  "download_audio_format": "m4a",
+  "auto_separate": true,
+  "separator_command_template": "",
+  "open_ableton_after_separation": false,
+  "ableton_app_name": "Ableton Live 12 Suite",
+  "demucs_model": "htdemucs_ft",
+  "demucs_device": "mps",
+  "demucs_shifts": 4,
+  "demucs_overlap": 0.5,
+  "demucs_jobs": 1,
+  "demucs_float32": true
+}
